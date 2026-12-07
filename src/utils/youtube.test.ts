@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ARTIST_CONFIG } from '../data/artist';
 import { SONGS } from '../data/songs';
 import {
+  buildMailtoHref,
   extractYouTubeVideoId,
   getYouTubeEmbedUrl,
   getYouTubeThumbnailUrls,
   getYouTubeWatchUrl,
   validateContactForm,
   validateSongCatalog,
+  validateSongTitle,
 } from './youtube';
 
 test('central SONGS array contains the four verified video IDs and placeholder labels', () => {
@@ -23,6 +26,11 @@ test('central SONGS array contains the four verified video IDs and placeholder l
 
   const report = validateSongCatalog(SONGS);
   assert.equal(report.valid, true, report.errors.join('; '));
+});
+
+test('artist config points to the verified Malt Melody YouTube channel', () => {
+  assert.equal(ARTIST_CONFIG.youtubeChannelUrl, 'https://www.youtube.com/@maltmelody2740');
+  assert.ok(ARTIST_CONFIG.contactEmail.includes('@'));
 });
 
 test('getYouTubeEmbedUrl disables autoplay and points to official youtube.com/embed', () => {
@@ -57,6 +65,26 @@ test('getYouTubeThumbnailUrls returns ordered fallback chain using i.ytimg.com',
     'https://i.ytimg.com/vi/grq8mUtL5XM/hqdefault.jpg',
     'https://i.ytimg.com/vi/grq8mUtL5XM/mqdefault.jpg',
   ]);
+});
+
+test('validateSongTitle rejects empty or overly long titles and normalizes whitespace', () => {
+  assert.equal(validateSongTitle('   ').valid, false);
+  assert.equal(validateSongTitle('a'.repeat(81)).valid, false);
+  const ok = validateSongTitle('  Maa   Durga Bhajan  ');
+  assert.equal(ok.valid, true);
+  assert.equal(ok.cleaned, 'Maa Durga Bhajan');
+});
+
+test('buildMailtoHref produces an encoded mailto URL with recipient, subject, and body', () => {
+  const href = buildMailtoHref({
+    to: 'contact@maltmelody.com',
+    name: 'Aarav Sen',
+    email: 'aarav@example.com',
+    message: 'Loved Song 01 & Song 02!',
+  });
+  assert.ok(href.startsWith('mailto:contact@maltmelody.com?subject='));
+  assert.ok(href.includes(encodeURIComponent('Malt Melody Inquiry from Aarav Sen')));
+  assert.ok(href.includes(encodeURIComponent('Loved Song 01 & Song 02!')));
 });
 
 test('validateContactForm rejects empty or malformed inputs and accepts valid submissions', () => {

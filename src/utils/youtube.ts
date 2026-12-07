@@ -135,3 +135,38 @@ export function validateContactForm(values: ContactFormValues): ContactValidatio
     errors,
   };
 }
+
+export function validateSongTitle(title: string): { valid: boolean; cleaned: string; error?: string } {
+  const cleaned = title.trim().replace(/\s+/g, ' ');
+  if (cleaned.length === 0) {
+    return { valid: false, cleaned, error: 'Song title cannot be empty.' };
+  }
+  if (cleaned.length > 80) {
+    return { valid: false, cleaned, error: 'Song title must be 80 characters or fewer.' };
+  }
+  return { valid: true, cleaned };
+}
+
+export interface MailtoDraftInput {
+  to: string;
+  name: string;
+  email: string;
+  message: string;
+}
+
+/**
+ * Builds a properly URL-encoded mailto: link for opening the visitor's email client.
+ */
+export function buildMailtoHref(input: MailtoDraftInput): string {
+  const recipient = input.to.trim();
+  const subject = `Malt Melody Inquiry from ${input.name.trim()}`;
+  const body = [
+    `Name: ${input.name.trim()}`,
+    `Reply Email: ${input.email.trim()}`,
+    '',
+    input.message.trim(),
+  ].join('\n');
+
+  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+

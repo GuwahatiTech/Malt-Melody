@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Music2 } from 'lucide-react';
+import { ArtistPortraitCard } from './ArtistPortraitCard';
 
 const JOURNEY_IMAGE_SRC = '/src/assets/images/journey_stage_warmth_1796657247322.jpg';
 
@@ -28,22 +29,22 @@ export function JourneySection() {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <section id="journey" aria-labelledby="journey-heading" className="scroll-mt-16 bg-[#090607] py-16 sm:py-24">
-      <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+    <section id="journey" aria-labelledby="journey-heading" className="scroll-mt-16 bg-[#090607] py-14 sm:py-24">
+      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
-            <div className="relative h-full min-h-[300px] overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-gradient-to-br from-[#2B0E17] to-[#0B0608] sm:min-h-[420px]">
+            <div className="relative h-full min-h-[280px] overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-gradient-to-br from-[#2B0E17] to-[#0B0608] sm:min-h-[420px]">
               {!imageFailed ? (
                 <img
                   src={JOURNEY_IMAGE_SRC}
-                  alt="Candlelit concert stage with grand piano and acoustic guitar against burgundy velvet drapes"
+                  alt="Intimate candlelit concert salon featuring a black grand piano and wooden acoustic guitar framed by deep burgundy velvet curtains"
                   loading="lazy"
                   referrerPolicy="no-referrer"
                   onError={() => setImageFailed(true)}
                   className="h-full w-full object-cover object-center"
                 />
               ) : (
-                <div className="flex h-full min-h-[300px] flex-col items-center justify-center gap-3 p-8 text-center">
+                <div className="flex h-full min-h-[280px] flex-col items-center justify-center gap-3 p-8 text-center">
                   <Music2 className="h-9 w-9 text-[#D4AF37]/80" aria-hidden="true" />
                   <p className="font-serif text-2xl text-[#F7F1E8]">The Musical Journey</p>
                 </div>
@@ -63,11 +64,13 @@ export function JourneySection() {
             >
               Crafted for quiet evenings and lasting resonance
             </h2>
-            <p className="mt-5 text-base leading-relaxed text-[#C7B9AE]">
+            <p className="mt-4 text-base leading-relaxed text-[#C7B9AE] sm:mt-5">
               Malt Melody is the personal musical sanctuary of Kamalakshi Devi (Liza). Inspired by
               the richness of acoustic storytelling and classic vocal artistry, each song reflects
               a sincere moment shared directly from studio to listener.
             </p>
+
+            <ArtistPortraitCard />
 
             <div className="mt-8 divide-y divide-[#D4AF37]/15 border-y border-[#D4AF37]/15">
               {PILLARS.map((pillar) => (

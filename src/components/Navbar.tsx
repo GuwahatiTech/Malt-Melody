@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ExternalLink, Menu, X } from 'lucide-react';
+import { ARTIST_CONFIG } from '../data/artist';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -11,9 +12,22 @@ const NAV_LINKS = [
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#D4AF37]/15 bg-[#090607]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-6 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-8 px-5 sm:px-8">
         <a
           href="#home"
           className="font-serif text-2xl font-semibold tracking-tight text-[#F7F1E8] transition-colors duration-200 hover:text-[#E8CA6E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF37] whitespace-nowrap shrink-0"
@@ -58,7 +72,7 @@ export function Navbar() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile"
-          className="border-t border-[#D4AF37]/15 bg-[#11070B] px-6 py-4 md:hidden"
+          className="border-t border-[#D4AF37]/15 bg-[#11070B] px-5 py-4 md:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
@@ -77,6 +91,16 @@ export function Navbar() {
               className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#090607] transition-colors duration-200 hover:bg-[#E8CA6E]"
             >
               Listen Now
+            </a>
+            <a
+              href={ARTIST_CONFIG.youtubeChannelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#D4AF37]/45 bg-[#6B152A] px-4 py-2 text-sm font-semibold text-[#F7F1E8] transition-colors duration-200 hover:bg-[#821B34]"
+            >
+              <span>Subscribe to YouTube</span>
+              <ExternalLink className="h-4 w-4 text-[#E8CA6E]" aria-hidden="true" />
             </a>
           </div>
         </nav>

@@ -1,7 +1,9 @@
+import { ARTIST_CONFIG } from '../data/artist';
+
 export function Footer() {
   return (
     <footer className="border-t border-[#D4AF37]/15 bg-[#090607] py-10">
-      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-6 sm:flex-row sm:items-center sm:px-8">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-8">
         <div>
           <a
             href="#home"
@@ -26,6 +28,14 @@ export function Footer() {
           </a>
           <a href="#contact" className="transition-colors duration-200 hover:text-[#E8CA6E]">
             Contact
+          </a>
+          <a
+            href={ARTIST_CONFIG.youtubeChannelUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#E8CA6E] transition-colors duration-200 hover:text-[#FFF0BD]"
+          >
+            YouTube Channel
           </a>
         </nav>
       </div>
