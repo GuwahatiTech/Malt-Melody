@@ -1,0 +1,6 @@
+{
+  "name": "Malt Melody",
+  "description": "Malt Melody — Official music showcase featuring songs by Kamalakshi Devi (Liza).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
