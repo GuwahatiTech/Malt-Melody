@@ -3,7 +3,7 @@ import { ArrowDown, ExternalLink, Music2 } from 'lucide-react';
 import { ARTIST_CONFIG } from '../data/artist';
 import { SONGS } from '../data/songs';
 
-const HERO_IMAGE_SRC = '/src/assets/images/hero_malt_melody_1796657246245.jpg';
+const HERO_IMAGE_SRC = `${import.meta.env.BASE_URL}src/assets/images/hero_malt_melody_1796657246245.jpg`;
 
 const HIGHLIGHTS = [
   { value: String(SONGS.length).padStart(2, '0'), label: 'Featured Songs' },

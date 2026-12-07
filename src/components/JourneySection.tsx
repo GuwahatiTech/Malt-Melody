@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Music2 } from 'lucide-react';
 import { ArtistPortraitCard } from './ArtistPortraitCard';
 
-const JOURNEY_IMAGE_SRC = '/src/assets/images/journey_stage_warmth_1796657247322.jpg';
+const JOURNEY_IMAGE_SRC = `${import.meta.env.BASE_URL}src/assets/images/journey_stage_warmth_1796657247322.jpg`;
 
 const PILLARS = [
   {

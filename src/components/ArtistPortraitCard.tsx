@@ -17,7 +17,13 @@ export function ArtistPortraitCard() {
   const [imageError, setImageError] = useState(false);
   const [uploadFeedback, setUploadFeedback] = useState<string | null>(null);
 
-  const activeSrc = !imageError ? uploadedSrc || ARTIST_CONFIG.defaultPortraitSrc : '';
+  const rawDefaultSrc: string = ARTIST_CONFIG.defaultPortraitSrc;
+  const resolvedDefaultSrc =
+    rawDefaultSrc && !/^(https?:|data:|\/Malt-Melody\/)/i.test(rawDefaultSrc)
+      ? `${import.meta.env.BASE_URL}${rawDefaultSrc.replace(/^\/+/, '')}`
+      : rawDefaultSrc;
+
+  const activeSrc = !imageError ? uploadedSrc || resolvedDefaultSrc : '';
   const hasCustomUpload = Boolean(uploadedSrc);
 
   useEffect(() => {
