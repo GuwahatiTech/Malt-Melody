@@ -10,7 +10,7 @@ export const ARTIST_CONFIG = {
    * Direct email address used by the mailto contact fallback.
    * Replace with your preferred official email address anytime.
    */
-  contactEmail: 'contact@maltmelody.com',
+  contactEmail: 'maltmelody@gmail.com',
   /**
    * Easy artist photo replacement:
    * 1. Place your portrait file in `public/images/kamalakshi-devi.jpg`
