@@ -17,7 +17,8 @@ export const ARTIST_CONFIG = {
    * 2. Set `defaultPortraitSrc` below to `'/images/kamalakshi-devi.jpg'`
    * Leave empty (`''`) to display the built-in uploadable artist photo placeholder.
    */
-  defaultPortraitSrc: '',
+  defaultPortraitSrc:
+    '/assets/aistudio/Glamorous_Singer_with_Vintage_Microphone_63e96d3f.png',
   defaultPortraitAlt:
-    'Portrait of singer Kamalakshi Devi (Liza), vocalist and creator of Malt Melody',
+    'Portrait of singer Kamalakshi Devi (Liza) smiling beside a vintage silver microphone in burgundy and gold embroidered attire with glowing musical notes',
 } as const;

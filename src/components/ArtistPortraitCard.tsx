@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { RotateCcw, Upload, UserRound } from 'lucide-react';
 import { ARTIST_CONFIG } from '../data/artist';
 
@@ -15,6 +15,7 @@ export function ArtistPortraitCard() {
     }
   });
   const [imageError, setImageError] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [uploadFeedback, setUploadFeedback] = useState<string | null>(null);
 
   const rawDefaultSrc: string = ARTIST_CONFIG.defaultPortraitSrc;
@@ -28,10 +29,9 @@ export function ArtistPortraitCard() {
 
   useEffect(() => {
     setImageError(false);
-  }, [uploadedSrc]);
+  }, [uploadedSrc, resolvedDefaultSrc]);
 
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const processFile = (file: File | undefined) => {
     if (!file) {
       return;
     }
@@ -53,24 +53,48 @@ export function ArtistPortraitCard() {
       if (file.size <= MAX_LOCAL_STORAGE_BYTES) {
         try {
           window.localStorage.setItem(STORAGE_KEY, dataUrl);
-          setUploadFeedback('Artist photo preview updated and saved in this browser.');
+          setUploadFeedback('Artist photo updated and saved in this browser.');
         } catch {
-          setUploadFeedback('Artist photo preview updated for this session.');
+          setUploadFeedback('Artist photo updated for this session.');
         }
       } else {
-        setUploadFeedback('Artist photo preview updated for this session (file too large to save across reloads).');
+        setUploadFeedback(
+          'Artist photo updated for this session (file is over 2 MB so it will reset on reload).',
+        );
       }
     };
     reader.readAsDataURL(file);
+  };
 
-    // Allow re-uploading the same filename later
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    processFile(event.target.files?.[0]);
     event.target.value = '';
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (!isDragging) {
+      setIsDragging(true);
+    }
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setIsDragging(false);
+    processFile(event.dataTransfer.files?.[0]);
   };
 
   const handleReset = () => {
     setUploadedSrc('');
     setImageError(false);
-    setUploadFeedback('Restored artist photo placeholder.');
+    setUploadFeedback(
+      resolvedDefaultSrc ? 'Restored official artist portrait.' : 'Restored artist photo placeholder.',
+    );
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -81,16 +105,23 @@ export function ArtistPortraitCard() {
   return (
     <div
       data-testid="artist-portrait-card"
-      className="mt-6 flex flex-col gap-4 rounded-xl border border-[#D4AF37]/25 bg-[#15080D] p-4 sm:flex-row sm:items-center sm:gap-5"
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className={`mt-6 flex flex-col gap-4 rounded-xl border p-4 transition-colors duration-200 sm:flex-row sm:items-center sm:gap-5 ${
+        isDragging
+          ? 'border-[#E8CA6E] bg-[#240C14]'
+          : 'border-[#D4AF37]/25 bg-[#15080D]'
+      }`}
     >
-      <div className="relative h-32 w-28 shrink-0 self-start overflow-hidden rounded-lg border border-[#D4AF37]/30 bg-gradient-to-b from-[#2B0E17] via-[#19090F] to-[#0B0608] sm:h-36 sm:w-28">
+      <div className="relative h-36 w-36 shrink-0 self-start overflow-hidden rounded-xl border border-[#D4AF37]/35 bg-gradient-to-b from-[#2B0E17] via-[#19090F] to-[#0B0608] sm:h-40 sm:w-40">
         {activeSrc ? (
           <img
             src={activeSrc}
             alt={ARTIST_CONFIG.defaultPortraitAlt}
             referrerPolicy="no-referrer"
             onError={() => setImageError(true)}
-            className="h-full w-full object-cover object-top"
+            className="h-full w-full object-cover object-center"
           />
         ) : (
           <div
@@ -109,16 +140,17 @@ export function ArtistPortraitCard() {
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="font-serif text-xl font-semibold text-[#F7F1E8]">
+        <p className="text-xs text-[#D4AF37]">Artist Photo</p>
+        <p className="mt-0.5 font-serif text-xl font-semibold text-[#F7F1E8]">
           {ARTIST_CONFIG.artistName}
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-[#C7B9AE]">
+        <p className="mt-1.5 text-xs leading-relaxed text-[#C7B9AE]">
           {hasCustomUpload
-            ? 'Custom artist portrait active in this browser. To make it permanent across all visitors, place the file in public/images and set defaultPortraitSrc in src/data/artist.ts.'
-            : 'Upload a portrait of Kamalakshi Devi (Liza) to preview it here, or set defaultPortraitSrc in src/data/artist.ts to publish a permanent photo.'}
+            ? 'Showing your uploaded portrait preview in this browser. You can upload another image or restore the official portrait anytime.'
+            : 'Featured portrait of Kamalakshi Devi (Liza). Choose an image or drag and drop a photo here to preview a new artist portrait.'}
         </p>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
           <input
             ref={fileInputRef}
             id="artist-photo-upload"
@@ -134,7 +166,7 @@ export function ArtistPortraitCard() {
             className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4AF37]/40 bg-[#2A0E17] px-3.5 py-2 text-xs font-medium text-[#F7F1E8] transition-colors duration-200 hover:border-[#E8CA6E] hover:bg-[#3C1421] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] whitespace-nowrap shrink-0"
           >
             <Upload className="h-3.5 w-3.5 text-[#E8CA6E]" aria-hidden="true" />
-            <span>{hasCustomUpload ? 'Replace Artist Photo' : 'Upload Artist Photo'}</span>
+            <span>{activeSrc ? 'Upload New Photo' : 'Upload Artist Photo'}</span>
           </button>
 
           {hasCustomUpload && (
@@ -144,7 +176,7 @@ export function ArtistPortraitCard() {
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D4AF37]/20 px-3 py-2 text-xs font-medium text-[#C7B9AE] transition-colors duration-200 hover:border-[#D4AF37]/50 hover:text-[#F7F1E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Remove Photo</span>
+              <span>{resolvedDefaultSrc ? 'Restore Official Portrait' : 'Remove Photo'}</span>
             </button>
           )}
         </div>

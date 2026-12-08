@@ -29,9 +29,13 @@ test('central SONGS array contains the four verified video IDs and placeholder l
   assert.equal(report.valid, true, report.errors.join('; '));
 });
 
-test('artist config points to the verified Malt Melody YouTube channel and email', () => {
+test('artist config points to the verified Malt Melody YouTube channel, email, and portrait', () => {
   assert.equal(ARTIST_CONFIG.youtubeChannelUrl, 'https://www.youtube.com/@maltmelody2740');
   assert.equal(ARTIST_CONFIG.contactEmail, 'maltmelody@gmail.com');
+  assert.equal(
+    ARTIST_CONFIG.defaultPortraitSrc,
+    '/assets/aistudio/Glamorous_Singer_with_Vintage_Microphone_63e96d3f.png',
+  );
 });
 
 test('YOUTUBE_CHANNELS contains all three verified channels for Kamalakshi Devi (Liza)', () => {
