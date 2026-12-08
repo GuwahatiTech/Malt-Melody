@@ -12,10 +12,9 @@ export const ARTIST_CONFIG = {
    */
   contactEmail: 'maltmelody@gmail.com',
   /**
-   * Easy artist photo replacement:
-   * 1. Place your portrait file in `public/images/kamalakshi-devi.jpg`
-   * 2. Set `defaultPortraitSrc` below to `'/images/kamalakshi-devi.jpg'`
-   * Leave empty (`''`) to display the built-in uploadable artist photo placeholder.
+   * Permanent public artist portrait (read-only on the live site).
+   * To replace the portrait later, update the image asset in `public/assets/`
+   * and point `defaultPortraitSrc` below to the new file path.
    */
   defaultPortraitSrc:
     '/assets/aistudio/Glamorous_Singer_with_Vintage_Microphone_63e96d3f.png',
