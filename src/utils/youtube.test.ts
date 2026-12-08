@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ARTIST_CONFIG } from '../data/artist';
+import { YOUTUBE_CHANNELS, validateYouTubeChannels } from '../data/channels';
 import { SONGS } from '../data/songs';
 import {
   buildMailtoHref,
@@ -28,9 +29,23 @@ test('central SONGS array contains the four verified video IDs and placeholder l
   assert.equal(report.valid, true, report.errors.join('; '));
 });
 
-test('artist config points to the verified Malt Melody YouTube channel', () => {
+test('artist config points to the verified Malt Melody YouTube channel and email', () => {
   assert.equal(ARTIST_CONFIG.youtubeChannelUrl, 'https://www.youtube.com/@maltmelody2740');
-  assert.ok(ARTIST_CONFIG.contactEmail.includes('@'));
+  assert.equal(ARTIST_CONFIG.contactEmail, 'maltmelody@gmail.com');
+});
+
+test('YOUTUBE_CHANNELS contains all three verified channels for Kamalakshi Devi (Liza)', () => {
+  assert.equal(YOUTUBE_CHANNELS.length, 3);
+  assert.deepEqual(
+    YOUTUBE_CHANNELS.map((c) => ({ name: c.name, url: c.url })),
+    [
+      { name: 'Malt Melody', url: 'https://www.youtube.com/@maltmelody2740' },
+      { name: 'Kamalakshi Devi', url: 'https://www.youtube.com/@kamalakshidevi7057' },
+      { name: '16dkash', url: 'https://www.youtube.com/@16dkash' },
+    ],
+  );
+  const report = validateYouTubeChannels(YOUTUBE_CHANNELS);
+  assert.equal(report.valid, true, report.errors.join('; '));
 });
 
 test('getYouTubeEmbedUrl disables autoplay and points to official youtube.com/embed', () => {

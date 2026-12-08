@@ -9,6 +9,7 @@ import { HeroSection } from './components/HeroSection';
 import { JourneySection } from './components/JourneySection';
 import { Navbar } from './components/Navbar';
 import { SongsSection } from './components/SongsSection';
+import { YouTubeChannelsSection } from './components/YouTubeChannelsSection';
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
       <main>
         <HeroSection />
         <SongsSection />
+        <YouTubeChannelsSection />
         <JourneySection />
         <ContactSection />
       </main>
