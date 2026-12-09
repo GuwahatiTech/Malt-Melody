@@ -5,6 +5,8 @@ export type SongCategoryKey =
   | 'assamese'
   | 'other';
 
+export type SongMembershipCategory = Exclude<SongCategoryKey, 'all'>;
+
 export interface SongFilterOption {
   key: SongCategoryKey;
   label: string;
@@ -25,8 +27,8 @@ export interface SongEntry {
   isOriginalCreation: boolean;
   /** Supplied factual note or credits (only populated where provided) */
   description?: string;
-  /** Explicit supported classification tags derived strictly from supplied song info */
-  tags: readonly ('devotional' | 'assamese')[];
+  /** Explicit overlapping category memberships used by the collection filters */
+  categories: readonly SongMembershipCategory[];
 }
 
 export const ORIGINAL_CREATION_BADGE =
@@ -59,7 +61,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'qS03J0clj-0',
     youtubeUrl: 'https://youtu.be/qS03J0clj-0',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-02',
@@ -68,7 +70,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'jwoiCdlXIcg',
     youtubeUrl: 'https://youtu.be/jwoiCdlXIcg',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-03',
@@ -77,7 +79,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'NAkkLQecauw',
     youtubeUrl: 'https://youtu.be/NAkkLQecauw',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-04',
@@ -86,7 +88,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: '-dHCeQcU7yU',
     youtubeUrl: 'https://youtu.be/-dHCeQcU7yU',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-05',
@@ -95,7 +97,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'QJKzBuFh_kk',
     youtubeUrl: 'https://youtu.be/QJKzBuFh_kk',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-06',
@@ -104,7 +106,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'tywtcCxAIF8',
     youtubeUrl: 'https://youtu.be/tywtcCxAIF8',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-07',
@@ -114,7 +116,7 @@ export const SONGS: readonly SongEntry[] = [
     youtubeUrl: 'https://youtu.be/lBNd0sCnQgw',
     isOriginalCreation: true,
     description: 'Assamese Romantic Song, Liza, Hopun Saikia.',
-    tags: ['assamese'],
+    categories: ['originals', 'assamese'],
   },
   {
     id: 'song-08',
@@ -124,7 +126,7 @@ export const SONGS: readonly SongEntry[] = [
     youtubeUrl: 'https://youtu.be/p2YvggtUVT0',
     isOriginalCreation: true,
     description: 'Traditional Durga Vandana, Goxani Naam, Liza, Arundhati Devi.',
-    tags: ['devotional', 'assamese'],
+    categories: ['originals', 'devotional', 'assamese'],
   },
   {
     id: 'song-09',
@@ -134,7 +136,7 @@ export const SONGS: readonly SongEntry[] = [
     youtubeUrl: 'https://youtu.be/Oq0ry5EmctQ',
     isOriginalCreation: true,
     description: 'Durga Stotram, Durga Apaduddharaka Stotram, Navaratri Special, Liza.',
-    tags: ['devotional'],
+    categories: ['originals', 'devotional'],
   },
   {
     id: 'song-10',
@@ -144,7 +146,7 @@ export const SONGS: readonly SongEntry[] = [
     youtubeUrl: 'https://youtu.be/grq8mUtL5XM',
     isOriginalCreation: true,
     description: 'Devi Mantra, Shakti Mantra, Navaratra Special Devi Arti, Indian Western Fusion.',
-    tags: ['devotional'],
+    categories: ['originals', 'devotional'],
   },
   {
     id: 'song-11',
@@ -153,7 +155,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'yV3sjoWEvlQ',
     youtubeUrl: 'https://youtu.be/yV3sjoWEvlQ',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-12',
@@ -163,7 +165,7 @@ export const SONGS: readonly SongEntry[] = [
     youtubeUrl: 'https://youtu.be/EjqLg_cZr0w',
     isOriginalCreation: false,
     description: 'Assamese Semi-Classical Song.',
-    tags: ['assamese'],
+    categories: ['devotional', 'assamese', 'other'],
   },
   {
     id: 'song-13',
@@ -172,7 +174,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'EbD8rn_ltEE',
     youtubeUrl: 'https://youtu.be/EbD8rn_ltEE',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-14',
@@ -181,7 +183,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: '8uc06pNFAQw',
     youtubeUrl: 'https://youtu.be/8uc06pNFAQw',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-15',
@@ -190,7 +192,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'vem0GLK3yhA',
     youtubeUrl: 'https://youtu.be/vem0GLK3yhA',
     isOriginalCreation: false,
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-16',
@@ -200,7 +202,7 @@ export const SONGS: readonly SongEntry[] = [
     youtubeUrl: 'https://youtu.be/o9nAESZh4kU',
     isOriginalCreation: false,
     description: 'Singing inside car.',
-    tags: [],
+    categories: ['other'],
   },
   {
     id: 'song-17',
@@ -209,7 +211,7 @@ export const SONGS: readonly SongEntry[] = [
     videoId: 'A8PBnKZ6fg8',
     youtubeUrl: 'https://youtu.be/A8PBnKZ6fg8',
     isOriginalCreation: false,
-    tags: ['devotional'],
+    categories: ['devotional', 'other'],
   },
 ] as const;
 
@@ -223,16 +225,8 @@ export function filterSongsByCategory(
   songs: readonly SongEntry[],
   category: SongCategoryKey,
 ): SongEntry[] {
-  switch (category) {
-    case 'all':
-      return [...songs];
-    case 'originals':
-      return songs.filter((song) => song.isOriginalCreation);
-    case 'devotional':
-      return songs.filter((song) => song.tags.includes('devotional'));
-    case 'assamese':
-      return songs.filter((song) => song.tags.includes('assamese'));
-    case 'other':
-      return songs.filter((song) => !song.isOriginalCreation);
+  if (category === 'all') {
+    return [...songs];
   }
+  return songs.filter((song) => song.categories.includes(category));
 }

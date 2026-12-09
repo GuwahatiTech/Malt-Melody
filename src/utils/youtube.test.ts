@@ -162,7 +162,7 @@ test('filterSongsByCategory returns accurate supported subsets without guessing 
   const devotional = filterSongsByCategory(SONGS, 'devotional');
   assert.deepEqual(
     devotional.map((s) => s.trackNumber),
-    ['08', '09', '10', '17'],
+    ['08', '09', '10', '12', '17'],
   );
 
   const assamese = filterSongsByCategory(SONGS, 'assamese');
@@ -182,6 +182,8 @@ test('filterSongsByCategory returns accurate supported subsets without guessing 
 test('Track 17 (Durga Puja: Jaga He Matri) uses overlapping category membership without duplication', () => {
   const matchesInCatalog = SONGS.filter((s) => s.videoId === 'A8PBnKZ6fg8');
   assert.equal(matchesInCatalog.length, 1);
+  assert.deepEqual(matchesInCatalog[0].categories, ['devotional', 'other']);
+  assert.equal(matchesInCatalog[0].isOriginalCreation, false);
 
   assert.equal(
     filterSongsByCategory(SONGS, 'all').some((s) => s.trackNumber === '17'),
