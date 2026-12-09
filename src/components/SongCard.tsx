@@ -1,187 +1,113 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Check, ExternalLink, Maximize2, Pencil, X } from 'lucide-react';
-import type { SongEntry } from '../data/songs';
-import { getYouTubeEmbedUrl, getYouTubeWatchUrl, validateSongTitle } from '../utils/youtube';
+import { useState } from 'react';
+import { ExternalLink, Maximize2, Play } from 'lucide-react';
+import { ORIGINAL_CREATION_BADGE, type SongEntry } from '../data/songs';
+import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from '../utils/youtube';
 import { YouTubeThumbnail } from './YouTubeThumbnail';
 
 interface SongCardProps {
   song: SongEntry;
-  displayTitle: string;
-  onSaveTitle: (songId: string, nextTitle: string) => void;
-  onOpenTheater: (song: SongEntry, displayTitle: string) => void;
+  onOpenTheater: (song: SongEntry) => void;
 }
 
-export function SongCard({ song, displayTitle, onSaveTitle, onOpenTheater }: SongCardProps) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [draftTitle, setDraftTitle] = useState(displayTitle);
-  const [titleError, setTitleError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+export function SongCard({ song, onOpenTheater }: SongCardProps) {
+  const [isPlayerActive, setIsPlayerActive] = useState(false);
 
   const embedUrl = getYouTubeEmbedUrl(song.videoId);
   const watchUrl = song.youtubeUrl || getYouTubeWatchUrl(song.videoId);
 
-  useEffect(() => {
-    setDraftTitle(displayTitle);
-  }, [displayTitle]);
-
-  useEffect(() => {
-    if (isEditing) {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }
-  }, [isEditing]);
-
-  const handleSave = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const check = validateSongTitle(draftTitle);
-    if (!check.valid) {
-      setTitleError(check.error ?? 'Please enter a valid song title.');
-      return;
-    }
-
-    onSaveTitle(song.id, check.cleaned);
-    setTitleError(null);
-    setIsEditing(false);
-  };
-
-  const handleCancel = () => {
-    setDraftTitle(displayTitle);
-    setTitleError(null);
-    setIsEditing(false);
-  };
-
   return (
     <article
       data-testid={`song-card-${song.id}`}
-      className="group flex flex-col rounded-2xl border border-[#D4AF37]/25 bg-gradient-to-b from-[#2A0D16] via-[#1B0910] to-[#100609] p-4 sm:p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#D4AF37]/55 hover:shadow-[0_22px_48px_-20px_rgba(138,24,56,0.7)]"
+      data-original={song.isOriginalCreation ? 'true' : 'false'}
+      className={`group flex flex-col justify-between rounded-2xl border p-4 transition-all duration-200 hover:-translate-y-1 sm:p-5 ${
+        song.isOriginalCreation
+          ? 'border-[#D4AF37]/45 bg-gradient-to-b from-[#310E1A] via-[#1D0910] to-[#100609] hover:border-[#E8CA6E]/80 hover:shadow-[0_22px_48px_-20px_rgba(145,25,60,0.75)]'
+          : 'border-[#D4AF37]/20 bg-gradient-to-b from-[#250B14] via-[#18080E] to-[#0F0609] hover:border-[#D4AF37]/50 hover:shadow-[0_22px_48px_-20px_rgba(120,22,50,0.6)]'
+      }`}
     >
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#D4AF37]/20 bg-[#090607]">
-        {/* Decorative thumbnail backdrop while the embedded YouTube player loads */}
-        <div aria-hidden="true" className="absolute inset-0">
-          <YouTubeThumbnail
-            videoId={song.videoId}
-            alt=""
-            titleFallback={displayTitle}
-          />
-        </div>
-
-        <iframe
-          src={embedUrl}
-          title={`${displayTitle} — Kamalakshi Devi (Liza) on YouTube`}
-          loading="lazy"
-          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allowFullScreen
-          className="relative z-10 h-full w-full border-0"
-        />
-      </div>
-
-      <div className="mt-5 flex items-start gap-3.5">
-        <div className="mt-0.5 h-10 w-16 shrink-0 overflow-hidden rounded-lg border border-[#D4AF37]/25 bg-[#0B0608]">
-          <YouTubeThumbnail
-            videoId={song.videoId}
-            alt={`${displayTitle} YouTube video thumbnail featuring Kamalakshi Devi (Liza)`}
-            titleFallback={displayTitle}
-            compact
-            className="transition-transform duration-200 group-hover:scale-105"
-          />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          {isEditing ? (
-            <form onSubmit={handleSave} className="space-y-2" noValidate>
-              <label htmlFor={`edit-title-${song.id}`} className="sr-only">
-                Edit title for Track {song.trackNumber}
-              </label>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  ref={inputRef}
-                  id={`edit-title-${song.id}`}
-                  type="text"
-                  maxLength={80}
-                  value={draftTitle}
-                  onChange={(e) => {
-                    setDraftTitle(e.target.value);
-                    if (titleError) setTitleError(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') {
-                      handleCancel();
-                    }
-                  }}
-                  aria-invalid={Boolean(titleError)}
-                  aria-describedby={titleError ? `edit-title-error-${song.id}` : undefined}
-                  className="min-w-0 flex-1 rounded-lg border border-[#D4AF37]/50 bg-[#0B0608] px-3 py-1.5 text-base text-[#F7F1E8] focus:border-[#E8CA6E] focus:outline-none"
-                />
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="submit"
-                    aria-label={`Save title for Track ${song.trackNumber}`}
-                    className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-[#D4AF37] px-2.5 py-1.5 text-xs font-semibold text-[#090607] transition-colors duration-200 hover:bg-[#E8CA6E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]"
-                  >
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Save</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCancel}
-                    aria-label={`Cancel editing title for Track ${song.trackNumber}`}
-                    className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#D4AF37]/25 bg-[#1C0A11] px-2.5 py-1.5 text-xs font-medium text-[#C7B9AE] transition-colors duration-200 hover:border-[#D4AF37]/50 hover:text-[#F7F1E8]"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Cancel</span>
-                  </button>
-                </div>
-              </div>
-              {titleError && (
-                <p id={`edit-title-error-${song.id}`} role="alert" className="text-xs text-[#F29AA8]">
-                  {titleError}
-                </p>
-              )}
-            </form>
+      <div>
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#D4AF37]/20 bg-[#090607]">
+          {isPlayerActive ? (
+            <iframe
+              src={embedUrl}
+              title={`${song.title} — Kamalakshi Devi (Liza) on YouTube`}
+              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="h-full w-full border-0"
+            />
           ) : (
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="truncate font-serif text-2xl font-semibold leading-tight text-[#F7F1E8]">
-                {displayTitle}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsEditing(true)}
-                aria-label={`Edit title for ${displayTitle}`}
-                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border border-[#D4AF37]/20 px-2.5 py-1 text-xs font-medium text-[#C7B9AE] transition-colors duration-200 hover:border-[#D4AF37]/55 hover:bg-[#2E0F19] hover:text-[#E8CA6E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] whitespace-nowrap"
+            <button
+              type="button"
+              onClick={() => setIsPlayerActive(true)}
+              aria-label={`Load YouTube player for ${song.title}`}
+              className="relative block h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D4AF37]"
+            >
+              <YouTubeThumbnail
+                videoId={song.videoId}
+                alt={`YouTube video thumbnail for ${song.title} by Kamalakshi Devi (Liza)`}
+                titleFallback={song.title}
+                className="transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#090607]/70 via-[#090607]/15 to-transparent transition-opacity duration-200 group-hover:from-[#090607]/55"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 left-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#E8CA6E]/70 bg-[#5E1428]/90 text-[#F7F1E8] shadow-lg transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#D4AF37] group-hover:text-[#090607]"
               >
-                <Pencil className="h-3 w-3 text-[#D4AF37]" aria-hidden="true" />
-                <span>Edit</span>
-              </button>
-            </div>
+                <Play className="ml-0.5 h-5 w-5 fill-current" />
+              </span>
+            </button>
           )}
+        </div>
 
-          <div className="mt-1 flex items-center gap-2 text-xs text-[#C7B9AE]">
-            <span className="tabular-nums">Track {song.trackNumber}</span>
-            <span aria-hidden="true" className="text-[#D4AF37]/50">
-              ·
+        <div className="mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium tabular-nums text-[#D4AF37]">
+              Track {song.trackNumber}
             </span>
-            <span className="truncate">Kamalakshi Devi (Liza)</span>
+            {song.isOriginalCreation ? (
+              <span className="rounded border border-[#D4AF37]/50 bg-[#461122] px-2 py-0.5 text-[10px] font-semibold tracking-[0.09em] text-[#F1D680] uppercase">
+                {ORIGINAL_CREATION_BADGE}
+              </span>
+            ) : (
+              <span className="text-[11px] font-medium tracking-wide text-[#9E8C80] uppercase">
+                Vocal Performance
+              </span>
+            )}
           </div>
+
+          <h3 className="mt-2.5 font-serif text-xl font-semibold leading-snug text-[#F7F1E8] sm:text-2xl">
+            {song.title}
+          </h3>
+
+          {song.description && (
+            <p className="mt-2 text-xs leading-relaxed text-[#C7B9AE]">
+              {song.description}
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#D4AF37]/15 pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#D4AF37]/15 pt-3.5">
         <a
           href={watchUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[42px] items-center gap-2 text-sm font-medium text-[#E8CA6E] transition-colors duration-200 hover:text-[#FFF0BD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] whitespace-nowrap shrink-0"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#E8CA6E] transition-colors duration-200 hover:text-[#FFF0BD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] whitespace-nowrap shrink-0"
         >
           <span>Watch on YouTube</span>
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <span className="sr-only"> — {song.title}</span>
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
 
         <button
           type="button"
-          onClick={() => onOpenTheater(song, displayTitle)}
-          aria-label={`Open ${displayTitle} in theater view`}
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-[#D4AF37]/25 bg-[#2A0E17]/70 px-3 py-1.5 text-xs font-medium text-[#E5DBD2] transition-colors duration-200 hover:border-[#D4AF37]/60 hover:bg-[#3B1320] hover:text-[#F7F1E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] whitespace-nowrap shrink-0"
+          onClick={() => onOpenTheater(song)}
+          aria-label={`Open ${song.title} in theater view`}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D4AF37]/25 bg-[#2A0E17]/70 px-3 py-1.5 text-xs font-medium text-[#E5DBD2] transition-colors duration-200 hover:border-[#D4AF37]/60 hover:bg-[#3B1320] hover:text-[#F7F1E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] whitespace-nowrap shrink-0"
         >
           <Maximize2 className="h-3.5 w-3.5 text-[#D4AF37]" aria-hidden="true" />
           <span>Theater View</span>

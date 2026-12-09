@@ -4,6 +4,7 @@ import { ARTIST_CONFIG } from '../data/artist';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
+  { label: 'Originals', href: '#originals' },
   { label: 'Songs', href: '#songs' },
   { label: 'Journey', href: '#journey' },
   { label: 'Contact', href: '#contact' },

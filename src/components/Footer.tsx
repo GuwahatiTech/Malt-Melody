@@ -20,6 +20,9 @@ export function Footer() {
           <a href="#home" className="transition-colors duration-200 hover:text-[#E8CA6E]">
             Home
           </a>
+          <a href="#originals" className="transition-colors duration-200 hover:text-[#E8CA6E]">
+            Originals
+          </a>
           <a href="#songs" className="transition-colors duration-200 hover:text-[#E8CA6E]">
             Songs
           </a>

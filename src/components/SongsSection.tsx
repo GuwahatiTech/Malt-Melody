@@ -1,76 +1,23 @@
-import { useEffect, useState } from 'react';
-import { ExternalLink, RotateCcw, X } from 'lucide-react';
+import { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { ARTIST_CONFIG } from '../data/artist';
-import { SONGS, type SongEntry } from '../data/songs';
-import { getYouTubeEmbedUrl, getYouTubeWatchUrl } from '../utils/youtube';
+import {
+  SONGS,
+  SONG_FILTERS,
+  filterSongsByCategory,
+  type SongCategoryKey,
+  type SongEntry,
+} from '../data/songs';
 import { SongCard } from './SongCard';
-import { YouTubeThumbnail } from './YouTubeThumbnail';
 
-const TITLES_STORAGE_KEY = 'malt_melody_song_titles_v1';
-
-function readStoredTitles(): Record<string, string> {
-  try {
-    const raw = window.localStorage.getItem(TITLES_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object') {
-      return parsed as Record<string, string>;
-    }
-  } catch {
-    // Ignore storage read errors
-  }
-  return {};
+interface SongsSectionProps {
+  onOpenTheater: (song: SongEntry) => void;
 }
 
-export function SongsSection() {
-  const [customTitles, setCustomTitles] = useState<Record<string, string>>(() => readStoredTitles());
-  const [theaterState, setTheaterState] = useState<{ song: SongEntry; displayTitle: string } | null>(
-    null,
-  );
+export function SongsSection({ onOpenTheater }: SongsSectionProps) {
+  const [activeCategory, setActiveCategory] = useState<SongCategoryKey>('all');
 
-  const hasCustomTitles = Object.keys(customTitles).length > 0;
-
-  useEffect(() => {
-    if (!theaterState) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setTheaterState(null);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [theaterState]);
-
-  const handleSaveTitle = (songId: string, nextTitle: string) => {
-    const baseSong = SONGS.find((item) => item.id === songId);
-    setCustomTitles((prev) => {
-      const updated = { ...prev };
-      if (baseSong && baseSong.title === nextTitle) {
-        delete updated[songId];
-      } else {
-        updated[songId] = nextTitle;
-      }
-      try {
-        window.localStorage.setItem(TITLES_STORAGE_KEY, JSON.stringify(updated));
-      } catch {
-        // Ignore storage write errors
-      }
-      return updated;
-    });
-  };
-
-  const handleResetTitles = () => {
-    setCustomTitles({});
-    try {
-      window.localStorage.removeItem(TITLES_STORAGE_KEY);
-    } catch {
-      // Ignore storage remove errors
-    }
-  };
+  const visibleSongs = filterSongsByCategory(SONGS, activeCategory);
 
   return (
     <section
@@ -94,22 +41,14 @@ export function SongsSection() {
 
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-[#C7B9AE]">
-              <span className="tabular-nums text-[#E8CA6E]">
+              <span
+                data-testid="total-song-count"
+                className="tabular-nums text-[#E8CA6E]"
+              >
                 {String(SONGS.length).padStart(2, '0')}
               </span>
               <span>Official YouTube Videos</span>
             </div>
-
-            {hasCustomTitles && (
-              <button
-                type="button"
-                onClick={handleResetTitles}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4AF37]/25 px-3 py-1.5 text-xs font-medium text-[#C7B9AE] transition-colors duration-200 hover:border-[#D4AF37]/60 hover:text-[#F7F1E8] whitespace-nowrap shrink-0"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset Titles</span>
-              </button>
-            )}
 
             <a
               href={ARTIST_CONFIG.youtubeChannelUrl}
@@ -123,103 +62,62 @@ export function SongsSection() {
           </div>
         </div>
 
+        <div className="mt-6 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:items-center sm:justify-between">
+          <div
+            role="group"
+            aria-label="Filter songs by category"
+            className="flex flex-wrap items-center gap-2"
+          >
+            {SONG_FILTERS.map((filter) => {
+              const count = filterSongsByCategory(SONGS, filter.key).length;
+              const isSelected = activeCategory === filter.key;
+              return (
+                <button
+                  key={filter.key}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setActiveCategory(filter.key)}
+                  className={`inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] sm:text-sm ${
+                    isSelected
+                      ? 'border-[#E8CA6E] bg-[#D4AF37] font-semibold text-[#090607]'
+                      : 'border-[#D4AF37]/25 bg-[#16080D] text-[#E5DBD2] hover:border-[#D4AF37]/60 hover:bg-[#2B0D17] hover:text-[#F7F1E8]'
+                  }`}
+                >
+                  <span>{filter.label}</span>
+                  <span
+                    className={`tabular-nums text-xs ${
+                      isSelected ? 'text-[#2B0D17]' : 'text-[#D4AF37]/85'
+                    }`}
+                  >
+                    ({count})
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p
+            data-testid="filtered-song-count"
+            className="text-xs text-[#C7B9AE] sm:text-sm whitespace-nowrap shrink-0"
+          >
+            Showing <span className="tabular-nums text-[#E8CA6E]">{visibleSongs.length}</span> of{' '}
+            <span className="tabular-nums text-[#E8CA6E]">{SONGS.length}</span> songs
+          </p>
+        </div>
+
         <div
           data-testid="songs-grid"
-          className="mt-8 grid grid-cols-1 gap-6 sm:mt-10 md:grid-cols-2 lg:gap-8"
+          className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
         >
-          {SONGS.map((song) => {
-            const displayTitle = customTitles[song.id] ?? song.title;
-            return (
-              <SongCard
-                key={song.id}
-                song={song}
-                displayTitle={displayTitle}
-                onSaveTitle={handleSaveTitle}
-                onOpenTheater={(selectedSong, title) =>
-                  setTheaterState({ song: selectedSong, displayTitle: title })
-                }
-              />
-            );
-          })}
+          {visibleSongs.map((song) => (
+            <SongCard
+              key={song.id}
+              song={song}
+              onOpenTheater={onOpenTheater}
+            />
+          ))}
         </div>
       </div>
-
-      {theaterState && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="theater-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#060304]/90 p-4 backdrop-blur-sm sm:p-6"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              setTheaterState(null);
-            }
-          }}
-        >
-          <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#D4AF37]/35 bg-[#15080D] p-5 shadow-2xl sm:p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3
-                  id="theater-dialog-title"
-                  className="font-serif text-2xl font-semibold text-[#F7F1E8] sm:text-3xl"
-                >
-                  {theaterState.displayTitle}
-                </h3>
-                <p className="mt-1 text-sm text-[#C7B9AE]">
-                  Track {theaterState.song.trackNumber} · Kamalakshi Devi (Liza)
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setTheaterState(null)}
-                aria-label="Close theater view"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#D4AF37]/30 bg-[#250C15] text-[#F7F1E8] transition-colors duration-200 hover:border-[#D4AF37] hover:text-[#E8CA6E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="relative mt-5 aspect-video w-full overflow-hidden rounded-xl border border-[#D4AF37]/20 bg-[#090607]">
-              <div aria-hidden="true" className="absolute inset-0">
-                <YouTubeThumbnail
-                  videoId={theaterState.song.videoId}
-                  alt=""
-                  titleFallback={theaterState.displayTitle}
-                />
-              </div>
-              <iframe
-                src={getYouTubeEmbedUrl(theaterState.song.videoId)}
-                title={`${theaterState.displayTitle} — Theater Player`}
-                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-                className="relative z-10 h-full w-full border-0"
-              />
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-              <a
-                href={theaterState.song.youtubeUrl || getYouTubeWatchUrl(theaterState.song.videoId)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 text-sm font-medium text-[#E8CA6E] transition-colors duration-200 hover:text-[#FFF0BD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]"
-              >
-                <span>Watch on YouTube</span>
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              </a>
-
-              <button
-                type="button"
-                onClick={() => setTheaterState(null)}
-                className="inline-flex min-h-[42px] items-center rounded-lg border border-[#D4AF37]/30 px-4 py-2 text-sm font-medium text-[#E5DBD2] transition-colors duration-200 hover:border-[#D4AF37]/70 hover:text-[#F7F1E8]"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

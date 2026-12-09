@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Music2 } from 'lucide-react';
 import { getYouTubeThumbnailUrls } from '../utils/youtube';
 
@@ -19,6 +19,10 @@ export function YouTubeThumbnail({
 }: YouTubeThumbnailProps) {
   const candidates = getYouTubeThumbnailUrls(videoId);
   const [attemptIndex, setAttemptIndex] = useState(0);
+
+  useEffect(() => {
+    setAttemptIndex(0);
+  }, [videoId]);
 
   const currentSrc = candidates[attemptIndex];
 

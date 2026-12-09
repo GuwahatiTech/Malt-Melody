@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { ArrowDown, ExternalLink, Music2 } from 'lucide-react';
 import { ARTIST_CONFIG } from '../data/artist';
-import { SONGS } from '../data/songs';
+import { SONGS, getOriginalCreations } from '../data/songs';
 
 const HERO_IMAGE_SRC = `${import.meta.env.BASE_URL}src/assets/images/hero_malt_melody_1796657246245.jpg`;
 
 const HIGHLIGHTS = [
   { value: String(SONGS.length).padStart(2, '0'), label: 'Featured Songs' },
-  { value: 'YouTube', label: 'Official Performances' },
+  {
+    value: String(getOriginalCreations(SONGS).length).padStart(2, '0'),
+    label: 'Original Creations',
+  },
   { value: 'Acoustic & Soul', label: 'Signature Sound' },
   { value: 'Kamalakshi Devi', label: 'Voice of Malt Melody' },
 ] as const;
@@ -32,7 +35,11 @@ export function HeroSection() {
               Malt Melody
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#C7B9AE] sm:mt-6 sm:text-lg">
+            <p className="mt-3 font-serif text-lg tracking-[0.12em] text-[#E8CA6E] sm:text-xl">
+              Music • Voice • Emotion
+            </p>
+
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[#C7B9AE] sm:mt-5 sm:text-lg">
               Where velvet acoustics meet heartfelt vocal expression. Step into an intimate musical
               collection crafted with warmth, resonance, and timeless emotion.
             </p>
