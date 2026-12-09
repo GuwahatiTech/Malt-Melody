@@ -87,10 +87,16 @@ const EXPECTED_CATALOG = [
     videoId: 'o9nAESZh4kU',
     isOriginalCreation: false,
   },
+  {
+    trackNumber: '17',
+    title: 'Durga Puja: Jaga He Matri',
+    videoId: 'A8PBnKZ6fg8',
+    isOriginalCreation: false,
+  },
 ] as const;
 
-test('central SONGS catalog contains all 16 verified songs with exact titles, unique IDs, and no placeholders', () => {
-  assert.equal(SONGS.length, 16);
+test('central SONGS catalog contains all 17 verified songs with exact titles, unique IDs, and no placeholders', () => {
+  assert.equal(SONGS.length, 17);
 
   assert.deepEqual(
     SONGS.map((s) => ({
@@ -111,7 +117,7 @@ test('central SONGS catalog contains all 16 verified songs with exact titles, un
   assert.equal(report.valid, true, report.errors.join('; '));
 });
 
-test('getOriginalCreations returns strictly the 4 verified original creations and excludes the other 12 songs', () => {
+test('getOriginalCreations returns strictly the 4 verified original creations and excludes the other 13 songs', () => {
   const originals = getOriginalCreations(SONGS);
   assert.equal(originals.length, 4);
   assert.deepEqual(
@@ -125,7 +131,7 @@ test('getOriginalCreations returns strictly the 4 verified original creations an
   );
 
   const nonOriginals = SONGS.filter((s) => !s.isOriginalCreation);
-  assert.equal(nonOriginals.length, 12);
+  assert.equal(nonOriginals.length, 13);
   assert.equal(
     ORIGINAL_CREATION_BADGE,
     'ORIGINAL CREATION BY KAMALAKSHI DEVI (LIZA)',
@@ -145,7 +151,7 @@ test('getOriginalCreations returns strictly the 4 verified original creations an
 });
 
 test('filterSongsByCategory returns accurate supported subsets without guessing classifications', () => {
-  assert.equal(filterSongsByCategory(SONGS, 'all').length, 16);
+  assert.equal(filterSongsByCategory(SONGS, 'all').length, 17);
 
   const originals = filterSongsByCategory(SONGS, 'originals');
   assert.deepEqual(
@@ -156,7 +162,7 @@ test('filterSongsByCategory returns accurate supported subsets without guessing 
   const devotional = filterSongsByCategory(SONGS, 'devotional');
   assert.deepEqual(
     devotional.map((s) => s.trackNumber),
-    ['08', '09', '10'],
+    ['08', '09', '10', '17'],
   );
 
   const assamese = filterSongsByCategory(SONGS, 'assamese');
@@ -166,7 +172,7 @@ test('filterSongsByCategory returns accurate supported subsets without guessing 
   );
 
   const other = filterSongsByCategory(SONGS, 'other');
-  assert.equal(other.length, 12);
+  assert.equal(other.length, 13);
   assert.equal(
     other.every((s) => !s.isOriginalCreation),
     true,
@@ -204,7 +210,7 @@ test('YOUTUBE_CHANNELS contains all three verified channels for Kamalakshi Devi 
   assert.equal(report.valid, true, report.errors.join('; '));
 });
 
-test('getYouTubeEmbedUrl disables autoplay and getYouTubeThumbnailUrls resolves for all 16 songs', () => {
+test('getYouTubeEmbedUrl disables autoplay and getYouTubeThumbnailUrls resolves for all 17 songs', () => {
   for (const song of SONGS) {
     const embedUrl = new URL(getYouTubeEmbedUrl(song.videoId));
     assert.equal(embedUrl.origin, 'https://www.youtube.com');

@@ -202,6 +202,15 @@ export const SONGS: readonly SongEntry[] = [
     description: 'Singing inside car.',
     tags: [],
   },
+  {
+    id: 'song-17',
+    trackNumber: '17',
+    title: 'Durga Puja: Jaga He Matri',
+    videoId: 'A8PBnKZ6fg8',
+    youtubeUrl: 'https://youtu.be/A8PBnKZ6fg8',
+    isOriginalCreation: false,
+    tags: ['devotional'],
+  },
 ] as const;
 
 export function getOriginalCreations(
