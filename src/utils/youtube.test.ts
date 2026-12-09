@@ -179,6 +179,32 @@ test('filterSongsByCategory returns accurate supported subsets without guessing 
   );
 });
 
+test('Track 17 (Durga Puja: Jaga He Matri) uses overlapping category membership without duplication', () => {
+  const matchesInCatalog = SONGS.filter((s) => s.videoId === 'A8PBnKZ6fg8');
+  assert.equal(matchesInCatalog.length, 1);
+
+  assert.equal(
+    filterSongsByCategory(SONGS, 'all').some((s) => s.trackNumber === '17'),
+    true,
+  );
+  assert.equal(
+    filterSongsByCategory(SONGS, 'devotional').some((s) => s.trackNumber === '17'),
+    true,
+  );
+  assert.equal(
+    filterSongsByCategory(SONGS, 'other').some((s) => s.trackNumber === '17'),
+    true,
+  );
+  assert.equal(
+    filterSongsByCategory(SONGS, 'originals').some((s) => s.trackNumber === '17'),
+    false,
+  );
+  assert.equal(
+    filterSongsByCategory(SONGS, 'assamese').some((s) => s.trackNumber === '17'),
+    false,
+  );
+});
+
 test('only supplied song descriptions are attached and no unverified credits are invented', () => {
   const songsWithDescriptions = SONGS.filter((s) => Boolean(s.description));
   assert.deepEqual(
